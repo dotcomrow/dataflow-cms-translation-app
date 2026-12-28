@@ -31,3 +31,9 @@ Required Vault values before first production sync:
 Cache refresh bearer tokens are Keycloak access tokens and expire. Do not store
 a static cache refresh access token in Vault; the NiFi flow should mint one from
 Keycloak client credentials at runtime when the refresh step is enabled.
+
+## License
+
+Original work in this repository is licensed under the
+[GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`).
+Third-party materials and files with separate license notices retain their own terms.
