@@ -6,7 +6,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "64"
 data:
-  flow-v2.json: |-
+  flow-v3.json: |-
     {
       "bucket": {
         "allowBundleRedeploy": false,
@@ -43,7 +43,7 @@ data:
         "modifiedTimestamp": 1792165695940,
         "name": "cms-content-translation",
         "type": "Flow",
-        "versionCount": 2
+        "versionCount": 3
       },
       "flowContents": {
         "comments": "Initial CMS translation flow snapshot",
@@ -1431,7 +1431,7 @@ data:
               "y": 48
             },
             "properties": {
-              "Replacement Value": "{\"page_slug\":\"${cms.page_slug:escapeJson()}\",\"language_code\":\"${cms.requested_language_code:escapeJson()}\",\"mode\":\"purge-and-refresh\"}",
+              "Replacement Value": "{\"page_slug\":\"${cms.page_slug:escapeJson()}\",\"language_code\":\"${cms.requested_language_code:escapeJson()}\",\"mode\":\"refresh\"}",
               "Search Value": "(?s)(^.*$)",
               "Evaluation Mode": "Entire text",
               "Line-by-Line Evaluation Mode": "All",
@@ -3185,7 +3185,7 @@ data:
               "name": "cms.shell.cache.refresh.external.preview.url",
               "provided": false,
               "sensitive": false,
-              "value": "https://www-preview.suncoast.systems/api/cache/refresh?mode=purge-and-refresh"
+              "value": "https://www-preview.suncoast.systems/api/cache/refresh?mode=refresh"
             },
             {
               "description": "",
@@ -3219,7 +3219,7 @@ data:
               "name": "cms.shell.cache.refresh.external.prod.url",
               "provided": false,
               "sensitive": false,
-              "value": "https://www.suncoast.systems/api/cache/refresh?mode=purge-and-refresh"
+              "value": "https://www.suncoast.systems/api/cache/refresh?mode=refresh"
             },
             {
               "description": "",
@@ -3258,7 +3258,7 @@ data:
               "name": "cms.shell.cache.refresh.url",
               "provided": false,
               "sensitive": false,
-              "value": "https://www-preview.suncoast.systems/api/cache/refresh?mode=purge-and-refresh"
+              "value": "https://www-preview.suncoast.systems/api/cache/refresh?mode=refresh"
             },
             {
               "description": "",
@@ -3307,15 +3307,15 @@ data:
       "snapshotMetadata": {
         "author": "anonymous",
         "bucketIdentifier": "e19e1ce6-a43c-498a-856c-f96056f3e593",
-        "comments": "Capture the verified production flow for GitOps-managed synchronization",
+        "comments": "Refresh translated pages without clearing unrelated cache entries",
         "flowIdentifier": "81895831-2aeb-45d8-ae08-16a60b74a4ad",
         "link": {
-          "href": "buckets/e19e1ce6-a43c-498a-856c-f96056f3e593/flows/81895831-2aeb-45d8-ae08-16a60b74a4ad/versions/2",
+          "href": "buckets/e19e1ce6-a43c-498a-856c-f96056f3e593/flows/81895831-2aeb-45d8-ae08-16a60b74a4ad/versions/3",
           "params": {
             "rel": "content"
           }
         },
         "timestamp": 1792165695431,
-        "version": 2
+        "version": 3
       }
     }
