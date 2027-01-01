@@ -8,7 +8,7 @@ Flow ownership:
 2. Build an OpenWebUI wrapper request from the Kafka message.
 3. Invoke `cms-translation-service.ollama.svc.cluster.local`.
 4. Upsert the translated JSON through `cms-content-resolver.directus.svc.cluster.local`.
-5. Refresh the shell cache for the requested `page_slug` and `language`.
+5. Refresh the shell cache for the requested `page_slug` and `language` in place, preserving other cached pages.
 6. Route failures to `batch.cms.content.translation.requests.dlq.v1`.
 
 The app references the shared `dataflow/nifi-external` NiFi cluster but does
@@ -19,8 +19,9 @@ The NiFi Registry flow ID is manifest-owned:
 - `81895831-2aeb-45d8-ae08-16a60b74a4ad`
 
 The `cms-translation-nifi-registry-bootstrap` Sync hook creates that Registry
-flow, its empty bootstrap version `1`, and the verified production snapshot as
-version `2` when they do not already exist. The `NifiDataflow` pins version `2`
+flow and its empty bootstrap version `1` when missing. It seeds versions `2`
+and `3` sequentially for a fresh Registry and adds version `3` on an existing
+Registry. The `NifiDataflow` pins version `3`
 with `syncMode: always`, so NiFiKop continuously restores the Git-managed flow
 instead of allowing uncommitted UI edits to drift from the repository.
 

@@ -51,11 +51,11 @@ spec:
     - name: cms.translation.upsert.url
       value: http://cms-content-resolver.directus.svc.cluster.local:8080/content/translations/upsert
     - name: cms.shell.cache.refresh.url
-      value: https://www-preview.suncoast.systems/api/cache/refresh?mode=purge-and-refresh
+      value: https://www-preview.suncoast.systems/api/cache/refresh?mode=refresh
     - name: cms.shell.cache.refresh.external.prod.url
-      value: https://www.suncoast.systems/api/cache/refresh?mode=purge-and-refresh
+      value: https://www.suncoast.systems/api/cache/refresh?mode=refresh
     - name: cms.shell.cache.refresh.external.preview.url
-      value: https://www-preview.suncoast.systems/api/cache/refresh?mode=purge-and-refresh
+      value: https://www-preview.suncoast.systems/api/cache/refresh?mode=refresh
     - name: cms.shell.cache.refresh.token.url
       value: https://auth-origin.suncoast.systems/realms/external/protocol/openid-connect/token
 ---
@@ -296,30 +296,39 @@ spec:
                 exit 1
               fi
 
-              code="$(check_http GET "${NIFI_REGISTRY_API}/buckets/${NIFI_REGISTRY_BUCKET_ID}/flows/${NIFI_REGISTRY_FLOW_ID}/versions/2")"
-              if [ "${code}" = "200" ]; then
-                echo "Flow version 2 already exists; nothing to do."
-                exit 0
-              fi
-              if [ "${code}" != "404" ]; then
-                echo "Unexpected response checking flow version 2: HTTP ${code}"
-                cat /tmp/resp.json || true
-                exit 1
-              fi
+              versions_url="${NIFI_REGISTRY_API}/buckets/${NIFI_REGISTRY_BUCKET_ID}/flows/${NIFI_REGISTRY_FLOW_ID}/versions"
+              for version in 2 3; do
+                code="$(check_http GET "${versions_url}/${version}")"
+                if [ "${code}" = "200" ]; then
+                  continue
+                fi
+                if [ "${code}" != "404" ]; then
+                  echo "Unexpected response checking flow version ${version}: HTTP ${code}"
+                  cat /tmp/resp.json || true
+                  exit 1
+                fi
 
-              code="$(check_http POST "${NIFI_REGISTRY_API}/buckets/${NIFI_REGISTRY_BUCKET_ID}/flows/${NIFI_REGISTRY_FLOW_ID}/versions" /snapshot/flow-v2.json)"
-              if [ "${code}" != "200" ] && [ "${code}" != "201" ] && [ "${code}" != "409" ]; then
-                echo "Failed creating flow version 2: HTTP ${code}"
-                cat /tmp/resp.json || true
-                exit 1
-              fi
+                snapshot=/snapshot/flow-v3.json
+                if [ "${version}" = "2" ]; then
+                  # A fresh Registry needs sequential versions. Seed v2 with the safe flow.
+                  sed -e 's/"version": 3/"version": 2/' -e 's@/versions/3"@/versions/2"@' \
+                    /snapshot/flow-v3.json > /tmp/flow-v2.json
+                  snapshot=/tmp/flow-v2.json
+                fi
+                code="$(check_http POST "${versions_url}" "${snapshot}")"
+                if [ "${code}" != "200" ] && [ "${code}" != "201" ] && [ "${code}" != "409" ]; then
+                  echo "Failed creating flow version ${version}: HTTP ${code}"
+                  cat /tmp/resp.json || true
+                  exit 1
+                fi
 
-              code="$(check_http GET "${NIFI_REGISTRY_API}/buckets/${NIFI_REGISTRY_BUCKET_ID}/flows/${NIFI_REGISTRY_FLOW_ID}/versions/2")"
-              if [ "${code}" != "200" ]; then
-                echo "Flow version 2 was not found after bootstrap."
-                cat /tmp/resp.json || true
-                exit 1
-              fi
+                code="$(check_http GET "${versions_url}/${version}")"
+                if [ "${code}" != "200" ]; then
+                  echo "Flow version ${version} was not found after bootstrap."
+                  cat /tmp/resp.json || true
+                  exit 1
+                fi
+              done
           volumeMounts:
             - name: flow-snapshot
               mountPath: /snapshot
@@ -340,7 +349,7 @@ spec:
   displayName: "cms-content-translation"
   bucketId: "<path:secret/data/k8s-kafka-nifi-registry-bucket-id#value>"
   flowId: "81895831-2aeb-45d8-ae08-16a60b74a4ad"
-  flowVersion: 2
+  flowVersion: 3
   flowPosition:
     posX: 400
     posY: 1

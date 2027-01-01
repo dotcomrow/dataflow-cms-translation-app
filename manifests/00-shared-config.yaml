@@ -14,9 +14,9 @@ data:
   consumer_group: "nifi-cms-content-translation-v1"
   translation_service_url: "http://cms-translation-service.ollama.svc.cluster.local:8080/translate-content-json"
   translation_upsert_url: "http://cms-content-resolver.directus.svc.cluster.local:8080/content/translations/upsert"
-  shell_cache_refresh_url: "https://www-preview.suncoast.systems/api/cache/refresh?mode=purge-and-refresh"
-  shell_cache_refresh_external_prod_url: "https://www.suncoast.systems/api/cache/refresh?mode=purge-and-refresh"
-  shell_cache_refresh_external_preview_url: "https://www-preview.suncoast.systems/api/cache/refresh?mode=purge-and-refresh"
+  shell_cache_refresh_url: "https://www-preview.suncoast.systems/api/cache/refresh?mode=refresh"
+  shell_cache_refresh_external_prod_url: "https://www.suncoast.systems/api/cache/refresh?mode=refresh"
+  shell_cache_refresh_external_preview_url: "https://www-preview.suncoast.systems/api/cache/refresh?mode=refresh"
   shell_cache_refresh_token_url: "https://auth-origin.suncoast.systems/realms/external/protocol/openid-connect/token"
 ---
 apiVersion: v1
